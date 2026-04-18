@@ -476,6 +476,173 @@ Further LIKE-side optimisation — a `memmem`-based substring search, a
 Boyer-Moore-Horspool shift table — would yield diminishing returns and
 is deferred until re-profiling justifies the investment.
 
+
+## After-optimisation flame graph
+
+A fresh `perf` capture on the Cyrillic Seq-Scan run (query 4, ~251 ms)
+confirms that the ICU-collator stack is gone from the hot path and the
+bottleneck has shifted:
+
+```
+ ── Slide 6: after-optimisation breakdown (Cyrillic seq scan) ───────
+
+   ExecSeqScanWithQual                   ~99 %
+     │
+     ├── slot_getsomeattrs_int           ~42 %   ◄── NEW HOT FRAME
+     │    └ tts_buffer_heap_getsomeattrs
+     │      (tuple decomposition + detoast for far-out columns)
+     │
+     ├── mvarchar_like                   ~36 %   (was 70 %)
+     │    └ execute_like_cached          ~30 %
+     │       ├── u_strToLower            ~17 %   (text lowering
+     │       │                                    -- Cyrillic, not ASCII)
+     │       └── u_strFindFirst          ~11 %   (substring search)
+     │
+     └── SeqNext / heap_getnextslot      ~16 %
+          ├ heapgettup_pagemode          ~13 %
+          ├ heap_page_prune_opt           ~4 %
+          └ heap_prepare_pagescan         ~9 %
+
+   Gone from the profile (were ~60 % of the before-run):
+     ▸ ucol_strcoll
+     ▸ RuleBasedCollator::doCompare
+     ▸ CollationIterator::nextCEFromCE32
+     ▸ createUObjs / ~UObject
+     ▸ UCharCaseCompare
+
+ ─────────────────────────────────────────────────────────────────────
+```
+
+### What moved
+
+| Frame                               | Before  | After  | Delta |
+|-------------------------------------|--------:|-------:|------:|
+| `mvarchar_like` total               |  70 %   |  36 %  | −34 pp|
+| ICU collator stack (all frames)     | ~60 %   |   0 %  | −60 pp|
+| `u_strToLower` on text              |   —     |  17 %  |  +17 pp|
+| `u_strFindFirst` on text            |  ~4 %*  |  11 %  |  +7 pp|
+| `slot_getsomeattrs_int` family      |  ~5 %*  |  41 %  |  +36 pp|
+| `SeqNext` / heap-scan machinery     | ~23 %*  |  16 %  |  −7 pp|
+
+\* In the before profile these were the long-threshold substring path
+and the Bitmap-Heap-Scan equivalents; percentages are approximate
+because the before run used a bitmap scan.
+
+The proportion of `slot_getsomeattrs_int` shot up because the total
+runtime dropped by ~2.5× while the tuple-decomposition cost is
+constant per row. This is an artefact of the speedup, not a new
+pessimisation — but it does mean the next meaningful win is no longer
+in mchar at all.
+
+## Further improvement opportunities
+
+Ranked by payoff-to-effort on the observed flame graph; the first three
+stay inside the mchar extension, the rest are PostgreSQL-core or
+schema-level.
+
+### 1. `memmem`-based substring search (inside mchar)
+
+`u_strFindFirst_76` (11 % of total) is implemented in ICU as a scalar
+UTF-16 scan without SIMD. glibc's `memmem` uses Two-Way with SIMD
+`memchr` for the first-byte seek — typically 3–5× faster on short
+needles in medium haystacks.
+
+Safe path: when both pattern and lowered text are ASCII-only UTF-16 (we
+already know the pattern's ASCII-ness at cache time; the text ASCII-ness
+is known from the already-existing fast path in `lowercase_text`), call
+`memmem` on the byte representation directly. For ASCII UTF-16, odd-
+offset matches are impossible (high byte of every UChar is 0x00), so
+the result needs no alignment filtering.
+
+Projected benefit: ~6–9 % of total query time for the ASCII patterns
+(digits, identifiers). No benefit for the Cyrillic patterns unless the
+lowered text happens to contain ASCII runs the pattern can match
+within.
+
+### 2. Cyrillic-aware case-fold fast path (inside mchar)
+
+17 % of the Cyrillic query's time is in `u_strToLower_76` on the text,
+because Cyrillic isn't case-neutral and the ASCII fast path bails on
+the first non-ASCII code unit. For BMP-only Cyrillic (U+0400–U+04FF),
+case folding is a trivial table lookup: uppercase and lowercase blocks
+are offset by 0x20 or 0x50 depending on the subrange, and the ICU case
+table for this block is small enough to cache at compile time.
+
+A hand-rolled fold that handles ASCII + Cyrillic BMP inline, falling
+back to ICU only for characters outside those ranges, would cut this
+17 % to near-zero on Russian workloads. Projected benefit on the target
+query: ~40 ms off the 274 ms bitmap or ~35 ms off the 251 ms seq-scan
+run.
+
+Complexity cost is moderate — one well-commented 50-line function — and
+the correctness audit is bounded (BMP Cyrillic is stable Unicode). For
+a 1C-centric deployment this is almost certainly worth doing.
+
+### 3. Cache pattern classification flags beside the lowered pattern (inside mchar)
+
+Already done as part of the base commit, listed here for completeness:
+`is_simple_substring`, `case_neutral`, `literal` pointer + length, and
+`needs_text_pad` are computed once in `classify_pattern()` and reused
+on every row. No further action.
+
+### 4. Reduce tuple-slot decomposition cost (PostgreSQL core)
+
+`slot_getsomeattrs_int` + `tts_buffer_heap_getsomeattrs` together
+account for **~41 % of total time**. This is core executor machinery
+unpacking the heap tuple up to the columns the filter uses. Two angles:
+
+**JIT.** `jit_above_cost` with `jit_tuple_deforming = on` compiles the
+deform loop into specialised LLVM per relation. For wide tables with
+expensive-to-reach columns this can cut deform cost by 3–5×. Worth
+verifying the query hits the JIT threshold and that `jit_optimize_above_cost`
+is crossed.
+
+**Column ordering.** In the profiled schema, `_fld33760` is presumably
+far right in a wide table, forcing the slot machinery to walk every
+earlier column. Reordering the physical storage (moving the LIKE-
+filtered column near the front) removes the walk; that's a pg_dump +
+restore exercise, not free but potentially transformative.
+
+Projected benefit if either lands: **~80–100 ms off the 251 ms
+seq-scan total**. This is the single largest remaining piece.
+
+### 5. Schema-level alternatives (outside mchar)
+
+Listed for completeness; the customer's constraints currently forbid
+these, but the comparison is informative:
+
+- **Trigram GIN index** on the filtered column. Turns a 1.85 M-row
+  filter evaluation into a targeted index lookup that returns ~50 rows
+  directly. Projected runtime: <10 ms. Index cost: ~200 MB per
+  mvarchar column.
+- **Expression / functional index** on a pre-lowered shadow of the
+  column. Matches any case-insensitive equality or prefix LIKE with
+  normal B-tree ops; does not help `%…%` patterns.
+- **Pre-filter materialised view** for repeated LIKE patterns.
+
+The gap between in-extension optimisation (ceiling ~150 ms on the
+target query) and schema-level indexing (<10 ms) is an order of
+magnitude. Worth quantifying for the customer even if policy currently
+rejects the trade.
+
+### Recommendation
+
+**Do (in this order) if the customer stays within the extension:**
+
+1. Cyrillic-aware case-fold fast path — biggest single win without
+   moving outside mchar, and well-bounded complexity.
+2. `memmem` ASCII-UTF-16 substring search — smaller but cheap to land.
+
+**Escalate the conversation** about trigram indexing or column
+reordering — those are the only paths to sub-100 ms on this query
+shape, and pg_dump/restore for column reordering is a one-off cost
+the customer may well accept given the size of the win.
+
+Further LIKE-side micro-optimisation beyond points 1–2 — Boyer-Moore-
+Horspool shift tables, pattern-specific JIT, Cyrillic+Latin fused fold
+— yields diminishing returns and should be deferred until re-profiling
+after the above changes justifies the investment.
+
 ## Commit structure
 
 Seven commits, each independently compilable and separately measurable:
