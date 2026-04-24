@@ -12,6 +12,13 @@ See [branch](https://github.com/danolivo/pgdev/tree/lr-multi-insert)
 
 ---
 
+## What is out of scope (in current coding attempts) for now
+
+- Streaming bulk loads — the dominant real-world case. Full Release N covers this.
+- Publisher-side batching / wire-protocol compaction (~25–30% further network reduction) — Release N+1.
+- Tables with triggers / FKs / RLS / generated columns — ineligible, fall back transparently.
+- Per-tuple sub-subxact conflict isolation — pilot's coarse "disable for this xact" gives up latency but saves ~500 lines of complexity; full Release N refines this.
+
 ## 1. Problem Statement
 
 When data is bulk-loaded on the publisher via `COPY`, PostgreSQL uses `heap_multi_insert()` internally, which batches tuples into compact WAL records. However, the logical replication apply worker on the subscriber applies each replicated row individually via `ExecSimpleRelationInsert()` → `table_tuple_insert()` (the single-row heap insert path), losing all batching benefits. This creates three measurable inefficiencies: WAL amplification on the subscriber, an apply throughput bottleneck, and unnecessary network overhead.
