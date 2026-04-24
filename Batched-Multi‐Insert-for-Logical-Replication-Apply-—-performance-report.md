@@ -93,3 +93,97 @@ Publisher table size              8880 MB      8880 MB
 Subscriber table size             8880 MB      8880 MB
 Subscriber rows                 100000000    100000000
 ```
+
+## One PK
+
+### Vanilla
+
+```md
+=========================================
+               SUMMARY
+=========================================
+                                     COPY       INSERT
+---                                  ----       ------
+Publisher load (ms)                  1175         1234
+Replication apply (ms)              10907         5426
+Total (ms)                          12083         6660
+Publisher WAL                      133 MB       178 MB
+Subscriber WAL                     186 MB       186 MB
+Publisher table size               111 MB       110 MB
+Subscriber table size              110 MB       110 MB
+Subscriber rows                   1000000      1000000
+
+=========================================
+               SUMMARY
+=========================================
+                                     COPY       INSERT
+---                                  ----       ------
+Publisher load (ms)                 10082        35756
+Replication apply (ms)              35243        64356
+Total (ms)                          45326       100112
+Publisher WAL                     1329 MB      1780 MB
+Subscriber WAL                    1861 MB      1860 MB
+Publisher table size              1103 MB      1102 MB
+Subscriber table size             1102 MB      1102 MB
+Subscriber rows                  10000000     10000000
+
+=========================================
+               SUMMARY
+=========================================
+                                     COPY       INSERT
+---                                  ----       ------
+Publisher load (ms)                 87359       568807
+Replication apply (ms)             701367       921969
+Total (ms)                         788727      1490776
+Publisher WAL                       13 GB        17 GB
+Subscriber WAL                      27 GB        27 GB
+Publisher table size                11 GB        11 GB
+Subscriber table size               11 GB        11 GB
+Subscriber rows                 100000000    100000000
+```
+
+### Batch insertion
+
+```md
+=========================================
+               SUMMARY
+=========================================
+                                     COPY       INSERT
+---                                  ----       ------
+Publisher load (ms)                  1122         1274
+Replication apply (ms)               3988         4977
+Total (ms)                           5110         6251
+Publisher WAL                      133 MB       178 MB
+Subscriber WAL                     132 MB       133 MB
+Publisher table size               111 MB       110 MB
+Subscriber table size              110 MB       110 MB
+Subscriber rows                   1000000      1000000
+
+=========================================
+               SUMMARY
+=========================================
+                                     COPY       INSERT
+---                                  ----       ------
+Publisher load (ms)                 10018        62646
+Replication apply (ms)              40600        65361
+Total (ms)                          50618       128008
+Publisher WAL                     1329 MB      1780 MB
+Subscriber WAL                    1334 MB      1334 MB
+Publisher table size              1103 MB      1102 MB
+Subscriber table size             1102 MB      1102 MB
+Subscriber rows                  10000000     10000000
+
+=========================================
+               SUMMARY
+=========================================
+                                     COPY       INSERT
+---                                  ----       ------
+Publisher load (ms)                 85097       584348
+Replication apply (ms)             676689       753396
+Total (ms)                         761787      1337745
+Publisher WAL                       13 GB        17 GB
+Subscriber WAL                      20 GB        20 GB
+Publisher table size                11 GB        11 GB
+Subscriber table size               11 GB        11 GB
+Subscriber rows                 100000000    100000000
+```
