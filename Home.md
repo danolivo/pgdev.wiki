@@ -8,3 +8,4 @@
 - [Estimate By Index](https://github.com/danolivo/pgdev/tree/estimate-by-index). An attempt to employ indexes in the optimiser.
 - [Extend Collapse Limit](https://github.com/danolivo/pgdev/tree/resilient-collapse-limit)
 - [Extend Collapse Limit, v18](https://github.com/danolivo/pgdev/tree/resilient-collapse-limit-pg18)
+- [Smart sublink pullup](https://github.com/danolivo/pgdev/tree/relocate-subplan). Transforming SubLink to JOIN do it smarter: for the outer part of SEMI JOIN use only minimal set of relations that referenced in the SubLink. [version for PG18](https://github.com/danolivo/pgdev/tree/relocate-subplan-v18) is attached.
