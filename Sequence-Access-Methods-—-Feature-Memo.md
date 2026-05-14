@@ -1,6 +1,7 @@
 ## References
 
 - [hackers' Thread](https://www.postgresql.org/message-id/flat/ZWlohtKAs0uVVpZ3%40paquier.xyz)
+- [Code](https://github.com/danolivo/pgdev/tree/seqam)
 
 ## What it implements
 
