@@ -8,5 +8,6 @@
 - [Estimate By Index](https://github.com/danolivo/pgdev/tree/estimate-by-index). An attempt to employ indexes in the optimiser.
 - [Extend Collapse Limit](https://github.com/danolivo/pgdev/tree/resilient-collapse-limit)
 - [Extend Collapse Limit, v18](https://github.com/danolivo/pgdev/tree/resilient-collapse-limit-pg18)
-- [Smart sublink pullup](https://github.com/danolivo/pgdev/tree/relocate-subplan). Transforming SubLink to JOIN do it smarter: for the outer part of SEMI JOIN use only minimal set of relations that referenced in the SubLink [description](https://github.com/danolivo/pgdev/wiki/Smart-SubLink-pull%E2%80%90up). [version for PG18](https://github.com/danolivo/pgdev/tree/relocate-subplan-v18) is attached.
+- [Smart sublink pullup](https://github.com/danolivo/pgdev/tree/relocate-subplan). Transforming SubLink to JOIN do it smarter: for the outer part of the SEMI JOIN, use only a minimal set of relations referenced in the SubLink [description](https://github.com/danolivo/pgdev/wiki/Smart-SubLink-pull%E2%80%90up). [version for PG18](https://github.com/danolivo/pgdev/tree/relocate-subplan-v18) is attached.
 - [Force Bounded Sort](https://github.com/danolivo/pgdev/tree/bounded-left-join-outer), [v18](https://github.com/danolivo/pgdev/tree/bounded-left-join-outer-v18), [v18-1C](https://github.com/danolivo/pgdev/tree/bounded-left-join-outer-v18-1C).
+- [date_func transform](https://github.com/danolivo/pgdev/tree/date_trunc_transform). Transforms the equivalence between TIMESTAMP and DATE into a range inequality.
