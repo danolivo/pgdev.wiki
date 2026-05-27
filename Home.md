@@ -11,6 +11,6 @@
 - [Prioritise Plan Cache Options](https://github.com/danolivo/pgdev/tree/plan-cache-mode-cursor-opts)
 
 ## Polymorphic References Resolution
-- Lazy Join [v.18](https://github.com/danolivo/pgdev/tree/1C_18_1-lazy-join), [discussion](https://www.postgresql.org/message-id/flat/CAKE%3DrqQ-LHuh2eVsKC7ihkRJoCBZafSR72o3Xk4Xb%3DLcQMQfsA%40mail.gmail.com)
+- Lazy Join [master](https://github.com/danolivo/pgdev/tree/lazy-join), [v.18](https://github.com/danolivo/pgdev/tree/1C_18_1-lazy-join), [discussion](https://www.postgresql.org/message-id/flat/CAKE%3DrqQ-LHuh2eVsKC7ihkRJoCBZafSR72o3Xk4Xb%3DLcQMQfsA%40mail.gmail.com)
 - [Force Bounded Sort](https://github.com/danolivo/pgdev/tree/bounded-left-join-outer), [v18](https://github.com/danolivo/pgdev/tree/bounded-left-join-outer-v18), [v18-1C](https://github.com/danolivo/pgdev/tree/bounded-left-join-outer-v18-1C), [discussion](https://www.postgresql.org/message-id/19a9265c-c441-4a43-bc0d-dac533438da0%40gmail.com).
 - [Extend Collapse Limit](https://github.com/danolivo/pgdev/tree/resilient-collapse-limit), [v18](https://github.com/danolivo/pgdev/tree/resilient-collapse-limit-pg18)
