@@ -7,7 +7,7 @@
 - [Batch Logical Replication](https://github.com/danolivo/pgdev/tree/lr-multi-insert)
 - [Estimate By Index](https://github.com/danolivo/pgdev/tree/estimate-by-index). An attempt to employ indexes in the optimiser.
 - [Smart sublink pullup](https://github.com/danolivo/pgdev/tree/relocate-subplan). Transforming SubLink to JOIN do it smarter: for the outer part of the SEMI JOIN, use only a minimal set of relations referenced in the SubLink [description](https://github.com/danolivo/pgdev/wiki/Smart-SubLink-pull%E2%80%90up). [version for PG18](https://github.com/danolivo/pgdev/tree/relocate-subplan-v18) is attached.
-- [date_func transform](https://github.com/danolivo/pgdev/tree/date_trunc_transform), [v.18](https://github.com/danolivo/pgdev/tree/date_trunc_transform_v18). Transforms the equivalence between TIMESTAMP and DATE into a range inequality.
+- [date_func transform](https://github.com/danolivo/pgdev/tree/date_trunc_transform), [v.18](https://github.com/danolivo/pgdev/tree/date_trunc_transform_v18). Transforms the equivalence between TIMESTAMP and DATE into a range inequality, [v18-full](https://github.com/danolivo/pgdev/tree/date_trunc_transform_v18_full).
 - [Prioritise Plan Cache Options](https://github.com/danolivo/pgdev/tree/plan-cache-mode-cursor-opts)
 - Vondra's bloom filter [v.18](https://github.com/danolivo/pgdev/tree/1C_18_1-bloom)
 - Heaptrack [master](https://github.com/danolivo/pgdev/tree/heaptrack)
