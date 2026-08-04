@@ -12,7 +12,7 @@
 - Vondra's bloom filter [v.18](https://github.com/danolivo/pgdev/tree/1C_18_1-bloom)
 - Heaptrack [master](https://github.com/danolivo/pgdev/tree/heaptrack)
 - Reduce planner's memory consumption [master](https://github.com/danolivo/pgdev/tree/preserve-mem), [v.18 1C](https://github.com/danolivo/pgdev/tree/1C_18_1-preserve-mem)
-- Parallel Hash Aggregate [master](https://github.com/danolivo/pgdev/tree/parallel-aggregate)
+- Parallel Hash Aggregate [master](https://github.com/danolivo/pgdev/tree/pha-v14)
 
 ## Polymorphic References Resolution
 - Lazy Join [master](https://github.com/danolivo/pgdev/tree/lazy-join), [v.18](https://github.com/danolivo/pgdev/tree/lazy-join-v18), [old v18](https://github.com/danolivo/pgdev/tree/1C_18_1-lazy-join), [discussion](https://www.postgresql.org/message-id/flat/CAKE%3DrqQ-LHuh2eVsKC7ihkRJoCBZafSR72o3Xk4Xb%3DLcQMQfsA%40mail.gmail.com)
