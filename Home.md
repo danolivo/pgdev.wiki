@@ -1,6 +1,6 @@
 # Key branches
 
-- [1C v.18](https://github.com/danolivo/pgdev/tree/1C_18_1). Includes parallel temp tables
+- [1C v.18](https://github.com/danolivo/pgdev/tree/1C_18_1). Includes parallel temp tables. [1C v.19 minimal](REL_19-1C-selfmade) - only necessary 1C-related patches.
 - [1C v.17](https://github.com/danolivo/pgdev/tree/1C-17_5)
 - [Parallel Temp Tables v.18](https://github.com/danolivo/pgdev/tree/ptt-rel-18), [master](https://github.com/danolivo/pgdev/tree/temp-bufers-stat-master-boolflag).
 - [ICU speedup](https://github.com/danolivo/pgdev/tree/1C_18_1-mvarchar-speedup). An attempt to make it faster.
