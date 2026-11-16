@@ -16,6 +16,7 @@
 - numeric optimisation [master](https://github.com/danolivo/pgdev/tree/numeric-int128-agg-fastpath), [after tuning](https://github.com/danolivo/pgdev/tree/numeric-unpack-ext-v2)
 - numeric aggregate optimisation [master](https://github.com/danolivo/pgdev/tree/further-agg-speedup).
 - Sort (and GROUP-BY reorder) optimisation ([REL_18](https://github.com/danolivo/pgdev/tree/sortcost-on-REL_18_STABLE)).
+- Fix GCC 12-15 non-optimal COPY: [master](https://github.com/danolivo/pgdev/tree/short-varlena-copy-v2).
 
 ## Polymorphic References Resolution
 - Lazy Join [master](https://github.com/danolivo/pgdev/tree/lazy-join), [v.18](https://github.com/danolivo/pgdev/tree/lazy-join-v18), [old v18](https://github.com/danolivo/pgdev/tree/1C_18_1-lazy-join), [discussion](https://www.postgresql.org/message-id/flat/CAKE%3DrqQ-LHuh2eVsKC7ihkRJoCBZafSR72o3Xk4Xb%3DLcQMQfsA%40mail.gmail.com)
