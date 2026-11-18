@@ -13,7 +13,7 @@
 - Heaptrack [master](https://github.com/danolivo/pgdev/tree/heaptrack)
 - Reduce planner's memory consumption [master](https://github.com/danolivo/pgdev/tree/preserve-mem), [v.18 1C](https://github.com/danolivo/pgdev/tree/1C_18_1-preserve-mem)
 - Parallel Hash Aggregate [master](https://github.com/danolivo/pgdev/tree/pha-v14)
-- numeric optimisation [master](https://github.com/danolivo/pgdev/tree/numeric-int128-agg-fastpath), [after tuning](https://github.com/danolivo/pgdev/tree/numeric-unpack-ext-v2)
+- numeric optimisation [master](https://github.com/danolivo/pgdev/tree/numeric-int128-agg-fastpath), [after tuning](https://github.com/danolivo/pgdev/tree/numeric-unpack-ext-v2), [fast EQ/NEQ](https://github.com/danolivo/pgdev/tree/numeric-equality)
 - numeric aggregate optimisation [master](https://github.com/danolivo/pgdev/tree/further-agg-speedup).
 - Sort (and GROUP-BY reorder) optimisation ([REL_18](https://github.com/danolivo/pgdev/tree/sortcost-on-REL_18_STABLE)).
 - Fix GCC 12-15 non-optimal COPY: [master](https://github.com/danolivo/pgdev/tree/short-varlena-copy-v2).
